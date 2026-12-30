@@ -11,6 +11,8 @@ Provides a context manager that wraps API calls and logs:
 Integrates with the existing log file and adds a machine-readable YAML format.
 """
 
+from __future__ import annotations
+
 import os
 import platform
 import threading
