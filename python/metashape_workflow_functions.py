@@ -10,6 +10,7 @@ import re
 
 # Import the fuctionality we need to make time stamps to measure performance
 import time
+from operator import attrgetter
 from pathlib import Path
 
 ### Import the Metashape functionality
@@ -61,6 +62,13 @@ def make_derived_yaml(input_path: str, output_path: str, override_options: dict)
         yaml.dump(updated_config, ymlfile, sort_keys=False)
 
 
+def _convert_list_item(item):
+    """Resolve dotted Metashape constants and keep all other list items intact."""
+    if isinstance(item, str) and re.fullmatch(r"Metashape(?:\.[A-Za-z]\w*)+", item):
+        return attrgetter(item.split(".", 1)[1])(Metashape)
+    return item
+
+
 def convert_objects(a_dict):
     """
     Convert strings that refer to metashape objects (e.g. "Metashape.MoasicBlending") into metashape objects
@@ -81,9 +89,9 @@ def convert_objects(a_dict):
                 ):  # allow "path" and "project" and "name" keys (e.g. "photoset_path" and "project_name") from YAML to include "Metashape" (e.g., Metashape in the filename)
                     a_dict[k] = eval(v)
             elif isinstance(v, list):
-                # skip if no item in list have metashape, else convert string to metashape object
-                if any("Metashape" in item for item in v):
-                    a_dict[k] = [eval(item) for item in v if ("Metashape" in item)]
+                if any(word in str(k) for word in ("path", "project", "name")):
+                    continue
+                a_dict[k] = [_convert_list_item(item) for item in v]
         else:
             convert_objects(v)
 
