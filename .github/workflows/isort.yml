@@ -28,9 +28,9 @@ jobs:
           ref: ${{ env.BRANCH_NAME }}
 
       - name: Set up Python
-        uses: actions/setup-python@v2
+        uses: actions/setup-python@v5
         with:
-          python-version: 3.9
+          python-version: "3.12"
 
       - name: Run Isort
         run: pip install isort==5.13.2 && isort .
