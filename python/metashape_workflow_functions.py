@@ -857,6 +857,9 @@ class MetashapeWorkflow:
             # Initialize a chunk, set its CRS as specified
             chunk = self.doc.addChunk()
             chunk.crs = Metashape.CoordinateSystem(self.cfg["project"]["project_crs"])
+            # Photo GPS coordinates are in WGS 84. This must be set before adding photos, because
+            # otherwise Metashape 2.4 doesn't load them if the chunk CRS is a projected one.
+            chunk.camera_crs = Metashape.CoordinateSystem("EPSG::4326")
             chunk.marker_crs = Metashape.CoordinateSystem(
                 self.cfg["add_gcps"]["gcp_crs"]
             )
